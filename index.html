@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>政策与因果推断文献索引</title>
+<style>
+  :root { --bg:#f6f7f9; --tx:#20242a; --dim:#68727e; --acc:#1f5fbf; --line:#e3e6ea; }
+  body { margin:0; padding:28px 20px; background:var(--bg); color:var(--tx);
+         font:15px/1.6 -apple-system,"PingFang SC","Helvetica Neue",sans-serif;
+         max-width:1080px; margin-inline:auto; }
+  h1 { font-size:22px; margin:0 0 4px; }
+  .sub { color:var(--dim); font-size:13px; margin-bottom:18px; }
+  input { width:100%; padding:9px 12px; border:1px solid var(--line); border-radius:8px;
+          font-size:14px; margin-bottom:16px; background:#fff; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:10px; padding:14px 16px; margin-bottom:10px; }
+  .t { font-weight:650; }
+  .t a { color:var(--acc); text-decoration:none; }
+  .m { color:var(--dim); font-size:13px; margin-top:2px; }
+  .qs { color:#6b46c1; font-size:13px; margin-top:6px; }
+  .g { font-size:14px; margin-top:6px; }
+  .tag { background:#eef1f5; color:#4a5563; padding:1px 8px; border-radius:10px; font-size:12px; margin-right:4px; }
+  .foot { color:var(--dim); font-size:12px; margin-top:20px; }
+</style>
+</head>
+<body>
+<h1>政策与因果推断文献索引</h1>
+<div class="sub">脱敏书目索引 · 生成于 2026-12-18 21:16 · 元数据来自 CrossRef / OpenAlex</div>
+<input id="q" placeholder="按题目 / 作者 / 主题 / 方法检索…" oninput="flt()">
+<div id="list"></div>
+<div class="foot">仅公开书目信息与摘要标签，不含全文与本地路径。</div>
+<script>
+const DATA = [{"year": 2021, "title": "Policy Learning With Observational Data", "authors": [{"name": "Susan Athey", "affiliation": "Stanford Graduate School of Business, Stanford University"}, {"name": "Stefan Wager", "affiliation": "Stanford Graduate School of Business, Stanford University"}], "journal": "Econometrica", "volume": "89", "issue": "1", "pages": "133-161", "doi": "10.3982/ecta15732", "question_zh": "政策学习：按可观测协变量把处理分给谁，最大化社会福利", "method_zh": "反事实风险最小化：用 doubly robust（AIPW）分数 + cross-fitting 在约束策略类（如深度受限的 policytree 决策树）上最大化经验福利；给出与半参数效率界匹配的遗憾界，支持二元处理与连续处理的微小干预。", "gist_zh": "观测数据学政策标杆：DR 分数+交叉拟合做反事实风险最小化，预算/公平/树深度约束下遗憾界达半参数效率；policytree 即出自本文。想从「估出效应」走到「可执行分配规则」，必读。", "topics": ["政策学习", "DR 打分", "交叉拟合", "决策树策略", " observational data"]}, {"year": 2018, "title": "Who Should Be Treated? Empirical Welfare Maximization Methods for Treatment Choice", "authors": [{"name": "Toru Kitagawa", "affiliation": "University College London (Cemmap)"}, {"name": "Aleksey Tetenov", "affiliation": "University of Bristol"}], "journal": "Econometrica", "volume": "86", "issue": "2", "pages": "591-616", "doi": "10.3982/ecta13288", "question_zh": "政策学习：按可观测协变量把处理分给谁，最大化社会福利", "method_zh": "EWM：对候选策略类最大化平均社会福利的样本类比（IPW/AIPW 打分），最小约束下遗憾速率 n^{-1/2} 且极小极大最优；倾向得分未知时联合估计；给出凸松弛与整数规划的可实现算法；预算/容量约束与简化资格得分下仍适用。", "gist_zh": "政策学习奠基作：不绕道估 CATE，直接对候选策略类最大化经验福利；福利收敛率 n^{-1/2}、极小极大最优；给出凸松弛+整数规划可算算法；JTPA 实验示范预算受限下谁该受训。做处理分配绕不开。", "topics": ["政策学习", "EWM", "处理选择", "福利最大化", "预算约束", "部分识别"]}];
+const esc = s => (s||"").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function render(rows){
+  document.getElementById("list").innerHTML = rows.map(m => {
+    const au = (m.authors||[]).map(a => `${esc(a.name)}${a.affiliation?` (${esc(a.affiliation)})`:""}`).join("，");
+    const jp = `${esc(m.journal)}${m.volume?` ${m.volume}`:""}${m.issue?`(${m.issue})`:""}${m.pages?`: ${esc(m.pages)}`:""} ${m.year||""}`;
+    return `<div class="card">
+      <div class="t"><a href="https://doi.org/${esc(m.doi)}">${esc(m.title)}</a></div>
+      <div class="m">${au}<br>${jp}</div>
+      ${m.question_zh?`<div class="qs">▸ ${esc(m.question_zh)}</div>`:""}
+      ${m.gist_zh?`<div class="g">${esc(m.gist_zh)}</div>`:""}
+      <div class="m">${(m.topics||[]).map(t=>`<span class="tag">${esc(t)}</span>`).join("")}</div>
+    </div>`;
+  }).join("");
+}
+function flt(){
+  const q = document.getElementById("q").value.toLowerCase();
+  render(DATA.filter(m => !q || [m.title,(m.authors||[]).map(a=>a.name).join(" "),
+    (m.topics||[]).join(" "),m.question_zh,m.method_zh,m.gist_zh].join(" ").toLowerCase().includes(q)));
+}
+render(DATA);
+</script>
+</body>
+</html>
